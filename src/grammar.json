@@ -408,6 +408,23 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_body_declaration"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "getter"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "setter"
+        }
+      ]
+    },
+    "_body_declaration": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "class_declaration"
         },
         {
@@ -425,14 +442,6 @@
         {
           "type": "SYMBOL",
           "name": "destructuring_declaration"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "getter"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "setter"
         },
         {
           "type": "SYMBOL",
@@ -3810,6 +3819,102 @@
         }
       ]
     },
+    "_body_statement": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "label"
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_body_declaration"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "label"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_statement_annotations"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "label"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SYMBOL",
+                "name": "label"
+              }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "assignment"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_loop_statement"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_annotated_statement"
+          },
+          "named": true,
+          "value": "annotated_expression"
+        }
+      ]
+    },
     "_annotated_statement": {
       "type": "SEQ",
       "members": [
@@ -3882,7 +3987,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_statement"
+          "name": "_body_statement"
         }
       ]
     },
@@ -8492,6 +8597,10 @@
     ],
     [
       "_statement",
+      "prefix_expression"
+    ],
+    [
+      "_body_statement",
       "prefix_expression"
     ],
     [

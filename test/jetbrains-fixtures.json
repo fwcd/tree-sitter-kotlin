@@ -5,7 +5,7 @@
   "comparedFixtures": 436,
   "fixtureContentHash": "946c62787d7d902c2881055f669ad81602fcee998bd5844f25c194bc329e4354",
   "parser": {
-    "src/parser.c": "d489e0ee02b320ffc1a67c55245b0e150317dfd80321678370c2a2145a0111f3",
+    "src/parser.c": "c675c43a0a890bdd48777fa3bc6f55654f8f5bc215e34f7a79e737188c49585a",
     "src/scanner.c": "a3c22a33953365af2b6a9408fd7c3828d4c1e83fb95a4ce29a854410ee16e99b"
   },
   "excluded": [
