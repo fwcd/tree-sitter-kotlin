@@ -1148,7 +1148,10 @@ module.exports = grammar({
       "in",
       $._expression,
       ")",
-      optional($.control_structure_body)
+      // A body or `;`, as in `while`: with the body optional, the loop was
+      // complete at `)` and a newline ended it, leaving a body written on the
+      // next line outside the loop.
+      choice(";", $.control_structure_body)
     )),
 
     while_statement: $ => seq(
