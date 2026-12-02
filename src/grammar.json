@@ -3998,11 +3998,12 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "control_structure_body"
+                "type": "STRING",
+                "value": ";"
               },
               {
-                "type": "BLANK"
+                "type": "SYMBOL",
+                "name": "control_structure_body"
               }
             ]
           }

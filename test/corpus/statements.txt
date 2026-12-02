@@ -1278,3 +1278,50 @@ val x: T
         (simple_identifier)
         (call_suffix
           (value_arguments))))))
+
+================================================================================
+A for body on the next line without braces belongs to the loop
+================================================================================
+
+fun f(xs: List<Int>) {
+    for (x in xs)
+        g(x)
+    for (x in xs);
+    h()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (simple_identifier)
+    (function_value_parameters
+      (parameter
+        (simple_identifier)
+        (user_type
+          (type_identifier)
+          (type_arguments
+            (type_projection
+              (user_type
+                (type_identifier)))))))
+    (function_body
+      (statements
+        (for_statement
+          (variable_declaration
+            (simple_identifier))
+          (simple_identifier)
+          (control_structure_body
+            (call_expression
+              (simple_identifier)
+              (call_suffix
+                (value_arguments
+                  (value_argument
+                    (simple_identifier)))))))
+        (for_statement
+          (variable_declaration
+            (simple_identifier))
+          (simple_identifier))
+        (call_expression
+          (simple_identifier)
+          (call_suffix
+            (value_arguments)))))))
