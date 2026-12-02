@@ -182,6 +182,7 @@ module.exports = grammar({
 
     // ambiguity between prefix expressions and annotations before functions
     [$._statement, $.prefix_expression],
+    [$._body_statement, $.prefix_expression],
     // _statement_annotation vs annotation (in prefix_expression and modifiers):
     // both parse @Identifier but route through different rules.
     [$._statement_annotation, $.annotation],
@@ -447,11 +448,7 @@ module.exports = grammar({
     ),
 
     _declaration: $ => choice(
-      $.class_declaration,
-      $.object_declaration,
-      $.function_declaration,
-      $.property_declaration,
-      $.destructuring_declaration,
+      $._body_declaration,
       // TODO: it would be better to have getter/setter only in
       // property_declaration but it's difficult to get ASI
       // (Automatic Semicolon Insertion) working in the lexer for
@@ -460,7 +457,18 @@ module.exports = grammar({
       // the lexer, you also need to handle modifier keywords. It is thus
       // simpler to accept them here.
       $.getter,
-      $.setter,
+      $.setter
+    ),
+
+    // The declarations an if, when or loop body can be. An accessor never is:
+    // accepting one there read `if (c) get(m) else null` as a bare `get`
+    // branch, `(m)` a call of the whole `if` and `else` an infix function.
+    _body_declaration: $ => choice(
+      $.class_declaration,
+      $.object_declaration,
+      $.function_declaration,
+      $.property_declaration,
+      $.destructuring_declaration,
       $.type_alias
     ),
 
@@ -1078,23 +1086,10 @@ module.exports = grammar({
       optional($._semi),
     ),
 
-    _statement: $ => choice(
-      // A declaration may carry labels too — `fun f() { l@ val x = 1 }` is
-      // valid Kotlin. Only labels, not the statement-annotation prefix:
-      // annotations on a declaration are already handled by `modifiers`, and
-      // allowing both here would make them ambiguous.
-      seq(optional($.label), $._declaration),
-      seq(repeat($.label), $._expression),
-      seq($._statement_annotations, repeat($.label), $._expression),
-      seq(repeat($.label), choice($.assignment, $._loop_statement)),
-      // `@Suppress("x") y = f()` and `@A for (...) {}`. An annotation before an
-      // expression already groups with it through `prefix_expression`, but an
-      // assignment and a loop are not expressions, and `_statement` is hidden,
-      // so the annotation came out as a sibling of the statement it annotates
-      // and nothing said which statement it belonged to. JetBrains wraps an
-      // annotated statement in ANNOTATED_EXPRESSION; this is that grouping.
-      alias($._annotated_statement, $.annotated_expression)
-    ),
+    _statement: $ => statement($, $._declaration),
+
+    // A statement an if, when or loop body can be: no accessor.
+    _body_statement: $ => statement($, $._body_declaration),
 
     _annotated_statement: $ => seq(
       $._statement_annotations,
@@ -1130,7 +1125,7 @@ module.exports = grammar({
       "@"
     )),
 
-    control_structure_body: $ => choice($._block, $._statement),
+    control_structure_body: $ => choice($._block, $._body_statement),
 
     _block: $ => prec(PREC.BLOCK, seq("{", $._delegate_end_hint, optional(";"), optional($.statements), "}")),
 
@@ -2067,4 +2062,25 @@ module.exports = grammar({
 
 function sep1(rule, separator) {
   return seq(rule, repeat(seq(separator, rule)));
+}
+
+// A statement whose declarations are `declaration`'s.
+function statement($, declaration) {
+  return choice(
+    // A declaration may carry labels too — `fun f() { l@ val x = 1 }` is
+    // valid Kotlin. Only labels, not the statement-annotation prefix:
+    // annotations on a declaration are already handled by `modifiers`, and
+    // allowing both here would make them ambiguous.
+    seq(optional($.label), declaration),
+    seq(repeat($.label), $._expression),
+    seq($._statement_annotations, repeat($.label), $._expression),
+    seq(repeat($.label), choice($.assignment, $._loop_statement)),
+    // `@Suppress("x") y = f()` and `@A for (...) {}`. An annotation before an
+    // expression already groups with it through `prefix_expression`, but an
+    // assignment and a loop are not expressions, and `_statement` is hidden,
+    // so the annotation came out as a sibling of the statement it annotates
+    // and nothing said which statement it belonged to. JetBrains wraps an
+    // annotated statement in ANNOTATED_EXPRESSION; this is that grouping.
+    alias($._annotated_statement, $.annotated_expression)
+  );
 }
