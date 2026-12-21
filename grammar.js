@@ -907,27 +907,30 @@ module.exports = grammar({
       optional(';'),
     )),
 
-    getter: $ => prec.right(seq(
-      optional($.modifiers),
-      "get",
-      optional(seq(
-        "(", ")",
+    // A bare accessor can compete with a call in a control structure:
+    // in `if (ok) put(x) else set(x)`, the suffix belongs to `set`, not
+    // to the entire if expression. Keep full accessors at normal priority.
+    getter: $ => prec.right(choice(
+      prec.dynamic(-1, "get"),
+      seq($.modifiers, "get"),
+      seq(
+        optional($.modifiers), "get", "(", ")",
         optional(seq(":", $._type)),
         $.function_body
-      ))
+      )
     )),
 
-    setter: $ => prec.right(seq(
-      optional($.modifiers),
-      "set",
-      optional(seq(
-        "(",
+    setter: $ => prec.right(choice(
+      prec.dynamic(-1, "set"),
+      seq($.modifiers, "set"),
+      seq(
+        optional($.modifiers), "set", "(",
         $.parameter_with_optional_type,
         optional(","),
         ")",
         optional(seq(":", $._type)),
         $.function_body
-      ))
+      )
     )),
 
     parameters_with_optional_type: $ => seq("(", sep1($.parameter_with_optional_type, ","), ")"),

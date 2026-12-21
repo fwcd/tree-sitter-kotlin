@@ -1,0 +1,139 @@
+================================================================================
+Calls to get and set in an unbraced else branch
+================================================================================
+
+if (ok) put(x) else set(key, value)
+if (ok) read() else get(key)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (if_expression
+    (simple_identifier)
+    (control_structure_body
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments
+            (value_argument
+              (simple_identifier))))))
+    (control_structure_body
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments
+            (value_argument
+              (simple_identifier))
+            (value_argument
+              (simple_identifier)))))))
+  (if_expression
+    (simple_identifier)
+    (control_structure_body
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments))))
+    (control_structure_body
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments
+            (value_argument
+              (simple_identifier))))))))
+
+================================================================================
+Calls to get and set without an else branch
+================================================================================
+
+fun update() {
+    if (ok) set(key, value)
+    if (ok) get(key)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (simple_identifier)
+    (function_value_parameters)
+    (function_body
+      (statements
+        (if_expression
+          (simple_identifier)
+          (control_structure_body
+            (call_expression
+              (simple_identifier)
+              (call_suffix
+                (value_arguments
+                  (value_argument
+                    (simple_identifier))
+                  (value_argument
+                    (simple_identifier)))))))
+        (if_expression
+          (simple_identifier)
+          (control_structure_body
+            (call_expression
+              (simple_identifier)
+              (call_suffix
+                (value_arguments
+                  (value_argument
+                    (simple_identifier)))))))))))
+
+================================================================================
+Property accessors retain their bodies and modifiers
+================================================================================
+
+val size: Int
+    get() = count()
+class Store {
+    var active = true
+        private set
+    var value: Int
+        get() = field
+        set(v) { field = v }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (property_declaration
+    (binding_pattern_kind)
+    (variable_declaration
+      (simple_identifier)
+      (user_type
+        (type_identifier))))
+  (getter
+    (function_body
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments)))))
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (property_declaration
+        (binding_pattern_kind)
+        (variable_declaration
+          (simple_identifier))
+        (boolean_literal))
+      (setter
+        (modifiers
+          (visibility_modifier)))
+      (property_declaration
+        (binding_pattern_kind)
+        (variable_declaration
+          (simple_identifier)
+          (user_type
+            (type_identifier))))
+      (getter
+        (function_body
+          (simple_identifier)))
+      (setter
+        (parameter_with_optional_type
+          (simple_identifier))
+        (function_body
+          (statements
+            (assignment
+              (directly_assignable_expression
+                (simple_identifier))
+              (simple_identifier))))))))
