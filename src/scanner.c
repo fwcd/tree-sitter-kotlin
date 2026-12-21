@@ -276,33 +276,14 @@ static bool scan_string_content(TSLexer *lexer, Stack *stack,
       lexer->result_symbol = STRING_CONTENT;
       return true;
     }
-    if (lexer->lookahead == '\\') {
-      // if we see a \, then this might possibly escape a dollar sign
-      // in which case, we should not defer to the interpolation
+    // Only single-line strings have escapes. Consume exactly one pair so
+    // the next dollar, backslash or closing quote gets its own iteration.
+    if (!is_triple && lexer->lookahead == '\\') {
       advance(lexer);
-      // this dollar sign is escaped, so it must be content.
-      // we consume it here so we don't enter the dollar sign case above,
-      // which leaves the possibility that it is an interpolation 
-      if (lexer->lookahead == '$') {
-        advance(lexer);
-        // however this leaves an edgecase where an escaped dollar sign could
-        // appear at the end of a string (e.g "aa\$") which isn't handled
-        // correctly; if we were at the end of the string, terminate properly
-        if (lexer->lookahead == end_char) {
-          if (!stack_pop(stack)) return false;
-          advance(lexer);
-          lexer->mark_end(lexer);
-          lexer->result_symbol = STRING_END;
-          return true;
-        }
-      } else if (is_triple && lexer->lookahead == end_char) {
-        // In triple-quoted strings, `\` is NOT an escape character. So `\"` is
-        // also literal backslash + quote, and the `"` might be the start of
-        // the closing `"""`. Don't advance past it (at the end of the while
-        // loop). Let the next iteration handle it.
-        has_content = true;
-        continue;
-      }
+      if (lexer->eof(lexer)) return false;
+      advance(lexer);
+      has_content = true;
+      continue;
     } else if (lexer->lookahead == end_char) {
       if (is_triple) {
         lexer->mark_end(lexer);

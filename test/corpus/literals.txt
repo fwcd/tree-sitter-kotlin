@@ -138,7 +138,8 @@ More string interpolation
     (string_content))
   (string_literal
     (string_content))
-  (string_literal))
+  (string_literal
+    (string_content)))
 
 ================================================================================
 Empty interpolation is an error
@@ -768,3 +769,151 @@ val c = 1.toString()
           (simple_identifier)))
       (call_suffix
         (value_arguments)))))
+
+================================================================================
+Backslashes in raw strings leave interpolation and closing quotes intact
+================================================================================
+
+"""\$name"""
+"""\${fetch()}"""
+"""trailing\"""
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string_literal
+    (string_content)
+    (interpolation_identifier_start)
+    (interpolated_identifier))
+  (string_literal
+    (string_content)
+    (interpolation_expression_start)
+    (interpolated_expression
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments))))
+    (interpolation_expression_end))
+  (string_literal
+    (string_content)))
+
+================================================================================
+Raw backslashes preserve the multi-dollar threshold
+================================================================================
+
+$$"""\${literal()}\$${load()}\$$$name"""
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string_literal
+    (string_content)
+    (string_content)
+    (string_content)
+    (interpolation_expression_start)
+    (interpolated_expression
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments))))
+    (interpolation_expression_end)
+    (string_content)
+    (string_content)
+    (interpolation_identifier_start)
+    (interpolated_identifier)))
+
+================================================================================
+An escaped dollar consumes exactly one escape pair
+================================================================================
+
+"\$\$name"
+"\$$name"
+"\$\${literal()}${real()}"
+$$"\$$$name"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string_literal
+    (string_content))
+  (string_literal
+    (string_content)
+    (interpolation_identifier_start)
+    (interpolated_identifier))
+  (string_literal
+    (string_content)
+    (interpolation_expression_start)
+    (interpolated_expression
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments))))
+    (interpolation_expression_end))
+  (string_literal
+    (string_content)
+    (interpolation_identifier_start)
+    (interpolated_identifier)))
+
+================================================================================
+Even and odd backslash runs before a dollar
+================================================================================
+
+"\\$name"
+"\\\$name"
+"\\\\${load()}"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (string_literal
+    (string_content)
+    (interpolation_identifier_start)
+    (interpolated_identifier))
+  (string_literal
+    (string_content))
+  (string_literal
+    (string_content)
+    (interpolation_expression_start)
+    (interpolated_expression
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments))))
+    (interpolation_expression_end)))
+
+================================================================================
+Escaped dollars next to quotes and nested templates
+================================================================================
+
+"a\$" + next()
+"\$\"${render("""\${inner()}""")}"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (additive_expression
+    (string_literal
+      (string_content))
+    (call_expression
+      (simple_identifier)
+      (call_suffix
+        (value_arguments))))
+  (string_literal
+    (string_content)
+    (interpolation_expression_start)
+    (interpolated_expression
+      (call_expression
+        (simple_identifier)
+        (call_suffix
+          (value_arguments
+            (value_argument
+              (string_literal
+                (string_content)
+                (interpolation_expression_start)
+                (interpolated_expression
+                  (call_expression
+                    (simple_identifier)
+                    (call_suffix
+                      (value_arguments))))
+                (interpolation_expression_end)))))))
+    (interpolation_expression_end)))
