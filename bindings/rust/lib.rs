@@ -53,4 +53,34 @@ mod tests {
             .set_language(&super::LANGUAGE.into())
             .expect("Error loading Kotlin parser");
     }
+
+    #[test]
+    fn primary_constructor_keyword_is_visible_only_when_written() {
+        let mut parser = tree_sitter::Parser::new();
+        parser.set_language(&super::LANGUAGE.into()).unwrap();
+        for (source, explicit) in [
+            ("class A constructor()", true),
+            ("class B @Inject private constructor(val x: X)", true),
+            ("class C\nconstructor(x: Int)", true),
+            ("class D /* constructor */ (val x: X)", false),
+        ] {
+            let tree = parser.parse(source, None).unwrap();
+            let root = tree.root_node();
+            assert!(!root.has_error(), "{source}: {}", root.to_sexp());
+            let class = root.named_child(0).unwrap();
+            let primary = class
+                .named_children(&mut class.walk())
+                .find(|child| child.kind() == "primary_constructor")
+                .unwrap();
+            let keywords: Vec<_> = primary
+                .children(&mut primary.walk())
+                .filter(|child| child.kind() == "constructor")
+                .collect();
+            assert_eq!(keywords.len(), usize::from(explicit), "{source}");
+            if let Some(keyword) = keywords.first() {
+                assert!(!keyword.is_named());
+                assert_eq!(&source[keyword.byte_range()], "constructor");
+            }
+        }
+    }
 }
