@@ -500,7 +500,7 @@ module.exports = grammar({
     primary_constructor: $ => seq(
       optional($._primary_constructor_hint),
       optional($.modifiers),
-      optional($._primary_constructor_keyword),
+      optional(alias($._primary_constructor_keyword, "constructor")),
       $._class_parameters
     ),
 

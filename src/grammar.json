@@ -712,8 +712,13 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_primary_constructor_keyword"
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_primary_constructor_keyword"
+              },
+              "named": false,
+              "value": "constructor"
             },
             {
               "type": "BLANK"
