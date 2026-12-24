@@ -582,3 +582,63 @@ class C : I by foo.bar
         (simple_identifier)
         (function_value_parameters)
         (function_body)))))
+
+================================================================================
+Lambda on the line after a property without an initializer
+================================================================================
+
+fun box() {
+    var x: Long
+    {
+        x = 0
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (simple_identifier)
+    (function_value_parameters)
+    (function_body
+      (statements
+        (property_declaration
+          (binding_pattern_kind)
+          (variable_declaration
+            (simple_identifier)
+            (user_type
+              (type_identifier))))
+        (lambda_literal
+          (statements
+            (assignment
+              (directly_assignable_expression
+                (simple_identifier))
+              (integer_literal))))))))
+
+================================================================================
+Lambda on the line after a block
+================================================================================
+
+fun box() {
+    fun local() {}
+    { local() }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (simple_identifier)
+    (function_value_parameters)
+    (function_body
+      (statements
+        (function_declaration
+          (simple_identifier)
+          (function_value_parameters)
+          (function_body))
+        (lambda_literal
+          (statements
+            (call_expression
+              (simple_identifier)
+              (call_suffix
+                (value_arguments)))))))))

@@ -842,8 +842,8 @@ static bool where_type_constraint_follows(TSLexer *lexer, bool *newline) {
 // Kotlin attaches a `{` on the next line to a call, never to a name, and an
 // open class delegate keeps the body that follows.
 static bool brace_starts_statement(bool in_delegate, const bool *valid_symbols) {
-  return valid_symbols[EXPRESSION_END_HINT] && !in_delegate &&
-         !valid_symbols[STRING_CONTENT];
+  return (valid_symbols[EXPRESSION_END_HINT] || valid_symbols[BACKING_FIELD_HINT]) &&
+         !in_delegate && !valid_symbols[STRING_CONTENT];
 }
 
 static bool scan_primary_constructor_hint(Scanner *scanner, TSLexer *lexer,
