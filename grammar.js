@@ -1132,7 +1132,7 @@ module.exports = grammar({
 
     control_structure_body: $ => choice($._block, $._statement),
 
-    _block: $ => prec(PREC.BLOCK, seq("{", $._delegate_end_hint, optional(";"), optional($.statements), "}")),
+    _block: $ => prec(PREC.BLOCK, seq("{", $._delegate_end_hint, optional(";"), optional($.statements), "}", optional($._expression_end_hint))),
 
     _loop_statement: $ => choice(
       $.for_statement,

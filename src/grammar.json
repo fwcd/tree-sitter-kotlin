@@ -3927,6 +3927,18 @@
           {
             "type": "STRING",
             "value": "}"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_expression_end_hint"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
